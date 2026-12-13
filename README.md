@@ -9,7 +9,7 @@
 [![ggplot2](https://img.shields.io/badge/ggplot2-visualization-e377c2)](https://ggplot2.tidyverse.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-*İST 4202 Aktüerya ve Risk Yönetimi — Dokuz Eylül Üniversitesi, İstatistik Bölümü*
+*İST 4202 Aktüerya ve Risk Yönetimi — Dokuz Eylül Üniversitesi, Bilgisayar Bilimleri Bölümü*
 
 </div>
 
