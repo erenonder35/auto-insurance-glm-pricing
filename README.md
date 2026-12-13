@@ -70,10 +70,10 @@ E[X] = \frac{\sum X_i}{\sum N_i}, \qquad
 E[S] = \lambda \cdot E[X] \cdot \sum e_i
 $$
 
-**GLM tabanlı saf prim:**
+**GLM tabanlı yıllık saf prim:**
 
 $$
-\text{Pure Premium}_i = \underbrace{E[N_i \mid \mathbf{x}_i]}_{\text{Poisson GLM}} \times \underbrace{E[X_i \mid \mathbf{x}_i]}_{\text{Gamma GLM}}
+\text{Pure Premium}_i = \underbrace{E[N_i \mid \mathbf{x}_i,\, e_i = 1]}_{\text{Poisson GLM}} \times \underbrace{E[X_i \mid \mathbf{x}_i]}_{\text{Gamma GLM (ağırlıklı)}}
 $$
 
 ## 📈 Temel Sonuçlar
@@ -84,8 +84,12 @@ $$
 | Hasarlı poliçe oranı | **%9,93** |
 | Hasar frekansı (λ) | **0,2344** |
 | Ortalama hasar şiddeti E[X] | **2.220,4** |
-| Beklenen toplam hasar E[S] | **≈ 13,76 milyon** |
-| Aggregate model saf primi (λ·E[X]) | **520,51** |
+| Gerçekleşen / Aggregate beklenen toplam hasar | **13,76 milyon** |
+| GLM beklenen toplam hasar | **13,92 milyon** |
+| Aggregate model yıllık saf primi (λ·E[X]) | **520,51** |
+| GLM yıllık saf primi (maruziyet ağırlıklı ort. / medyan) | **526,61** / **476,35** |
+
+> **Not:** Ders tesliminden sonra kod gözden geçirilerek şiddet modeli hasar başına ortalama maliyet (`total_cost_pos / claim_count`, `weights = claim_count`) üzerinden kurulmuş ve GLM prim tahminleri yıllık bazda (`exposition = 1`) hesaplanmıştır. 📄 [PDF rapor](report/IST4202_Grup15_Rapor.pdf) orijinal teslim halindedir.
 
 **GLM bulgularından öne çıkanlar:**
 - 🚙 **Araç yaşı (`agevehicle`)** hem hasar frekansını hem de şiddetini istatistiksel olarak anlamlı biçimde **azaltır** (p < 0,001).

@@ -176,13 +176,19 @@ cat("\n--- Frekans Modeli (Poisson GLM) ---\n")
 print(summary(frekans_modeli))
 
 # 4.2 Şiddet Modeli — Gamma GLM (log link), yalnızca hasarlı poliçeler
-#     Soru: Hasar olursa ne kadar maliyet beklenir?
-hasarli_policeler <- data_final %>% filter(total_cost_pos > 0)
+#     Soru: Bir hasar oluştuğunda ortalama ne kadar maliyet beklenir?
+#     Yanıt değişkeni HASAR BAŞINA ortalama tutardır (toplam tutar / hasar adedi).
+#     Birden fazla hasarı olan poliçelerin ortalaması daha güvenilir olduğundan
+#     hasar adedi ağırlık (weights) olarak verilir.
+hasarli_policeler <- data_final %>%
+  filter(total_cost_pos > 0) %>%
+  mutate(ort_hasar = total_cost_pos / claim_count)
 
 siddet_modeli <- glm(
-  as.formula(paste("total_cost_pos ~", aciklayicilar)),
-  data   = hasarli_policeler,
-  family = Gamma(link = "log")
+  as.formula(paste("ort_hasar ~", aciklayicilar)),
+  data    = hasarli_policeler,
+  weights = claim_count,
+  family  = Gamma(link = "log")
 )
 cat("\n--- Şiddet Modeli (Gamma GLM) ---\n")
 print(summary(siddet_modeli))
@@ -202,15 +208,27 @@ print(summary(olusum_modeli))
 # 5. Bölüm E — Saf Prim (Pure Premium) ve Karşılaştırma
 # -----------------------------------------------------------------------------
 
-# type = "response" → log ölçeğinden gerçek ölçeğe dönüş
-data_final$beklenen_frekans <- predict(frekans_modeli, newdata = data_final, type = "response")
-data_final$beklenen_siddet  <- predict(siddet_modeli,  newdata = data_final, type = "response")
+# Birim uyumu: Aggregate modeldeki λ·E[X] YILLIK primdir. GLM tarafında da
+# yıllık prim elde etmek için frekans tahmini exposition = 1 (1 poliçe-yılı)
+# ile yapılır. type = "response" → log ölçeğinden gerçek ölçeğe dönüş.
+yillik_veri <- data_final %>% mutate(exposition = 1)
 
-# Pure Premium = Beklenen Frekans × Beklenen Şiddet
+data_final$beklenen_frekans <- predict(frekans_modeli, newdata = yillik_veri, type = "response")
+data_final$beklenen_siddet  <- predict(siddet_modeli,  newdata = data_final,  type = "response")
+
+# Yıllık Pure Premium = Yıllık Beklenen Frekans × Hasar Başına Beklenen Şiddet
 data_final$pure_premium <- data_final$beklenen_frekans * data_final$beklenen_siddet
 
-cat("\n--- Pure Premium İstatistikleri (GLM) ---\n")
+cat("\n--- Yıllık Pure Premium İstatistikleri (GLM) ---\n")
 print(summary(data_final$pure_premium))
 
-cat("\nAggregate model ortalama pure premium :", round(lambda * e_x, 2), "\n")
-cat("GLM modeli ortalama pure premium      :", round(mean(data_final$pure_premium), 2), "\n")
+# Karşılaştırma: λ·E[X] maruziyet ağırlıklı bir ortalama olduğundan
+# GLM primlerinin de maruziyet ağırlıklı ortalaması alınır.
+glm_ort_prim     <- weighted.mean(data_final$pure_premium, data_final$exposition)
+glm_toplam_hasar <- sum(data_final$pure_premium * data_final$exposition)
+
+cat("\nAggregate model yıllık pure premium (λ·E[X])        :", round(lambda * e_x, 2), "\n")
+cat("GLM yıllık pure premium (maruziyet ağırlıklı ort.)  :", round(glm_ort_prim, 2), "\n")
+cat("Aggregate model beklenen toplam hasar (milyon)      :", round(toplam_hasar_beklentisi / 1e6, 2), "\n")
+cat("GLM beklenen toplam hasar (milyon)                  :", round(glm_toplam_hasar / 1e6, 2), "\n")
+cat("Gerçekleşen toplam pozitif hasar (milyon)           :", round(sum(data_final$total_cost_pos) / 1e6, 2), "\n")
