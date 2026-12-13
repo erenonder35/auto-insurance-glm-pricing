@@ -1,0 +1,19 @@
+# R oturum dosyaları
+.RData
+.RData*
+.Rhistory
+.Rapp.history
+.Ruserdata
+.Rproj.user/
+
+# Ham / çalışma kopyaları (repo'da yalnızca .txt veri ve PDF rapor tutulur)
+*.xlsx
+*.docx
+*.jpg
+grup15akt*.pdf
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
