@@ -89,8 +89,6 @@ $$
 | Aggregate model yıllık saf primi (λ·E[X]) | **520,51** |
 | GLM yıllık saf primi (maruziyet ağırlıklı ort. / medyan) | **526,61** / **476,35** |
 
-> **Not:** Ders tesliminden sonra kod gözden geçirilerek şiddet modeli hasar başına ortalama maliyet (`total_cost_pos / claim_count`, `weights = claim_count`) üzerinden kurulmuş ve GLM prim tahminleri yıllık bazda (`exposition = 1`) hesaplanmıştır. 📄 [PDF rapor](report/IST4202_Grup15_Rapor.pdf) orijinal teslim halindedir.
-
 **GLM bulgularından öne çıkanlar:**
 - 🚙 **Araç yaşı (`agevehicle`)** hem hasar frekansını hem de şiddetini istatistiksel olarak anlamlı biçimde **azaltır** (p < 0,001).
 - 📍 **Bölge (`region`)** seviyeleri yükseldikçe hasar frekansı ve hasar olasılığı belirgin şekilde **artar**.
